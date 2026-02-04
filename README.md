@@ -1,20 +1,9 @@
 # CMPE 273 – Week 1 Lab 1: Your First Distributed System
+Dhruv Sachin Jain - MSSE Grad Student
 
-This starter provides two implementation tracks:
-- `python-http/` (Flask + requests) - **Implemented**
-- `go-http/` (net/http)
+dhruvsachin.jain@sjsu.edu
 
-## Lab Goal
-Build **two services** that communicate over the network:
-- **Service A** (port 8080): `/health`, `/echo?msg=...`
-- **Service B** (port 8081): `/health`, `/call-echo?msg=...` calls Service A
-
-Minimum requirements:
-- Two independent processes
-- HTTP (or gRPC if you choose stretch)
-- Basic logging per request (service name, endpoint, status, latency)
-- Timeout handling in Service B
-- Demonstrate independent failure (stop A; B returns 503 and logs error)
+SJSU ID - 019150859
 
 ## How to Run Locally
 
@@ -59,16 +48,6 @@ Service B will start on `http://127.0.0.1:8081`
 curl "http://127.0.0.1:8081/call-echo?msg=hello"
 ```
 
-Expected response:
-```json
-{
-  "service_b": "ok",
-  "service_a": {
-    "echo": "hello"
-  }
-}
-```
-
 **Failure Case:**
 1. Stop Service A (Ctrl+C in Terminal 1)
 2. Run the same curl command:
@@ -76,48 +55,43 @@ Expected response:
 curl "http://127.0.0.1:8081/call-echo?msg=hello"
 ```
 
-Expected response:
-```json
-{
-  "service_b": "ok",
-  "service_a": "unavailable",
-  "error": "Connection error: Service A is not available"
-}
-```
-
-HTTP Status: `503 Service Unavailable`
-
-Check the Service B terminal logs to see the error message logged.
-
 ## Success + Failure Proof
 
 ### Success Scenario
-```
-$ curl "http://127.0.0.1:8081/call-echo?msg=hello"
-{"service_b":"ok","service_a":{"echo":"hello"}}
-```
 
-**Service A Logs:**
-```
-2024-01-XX XX:XX:XX service=A endpoint=/echo status=ok status_code=200 latency_ms=2
-```
+Both Service A and Service B running in separate terminals
 
-**Service B Logs:**
-```
-2024-01-XX XX:XX:XX service=B endpoint=/call-echo status=ok status_code=200 latency_ms=45
-```
+![Services Running](images/bothservicesrunning.png)
+
+Service A health logs:
+
+![Success Service A](images/healthsuccess-A.png)
+
+Service B health logs: 
+
+![Success Service B](images/healthsuccess-B.png)
+
+Successful curl command execution with the JSON response: `{"service_a":{"echo":"hello"},"service_b":"ok"}`
+
+![Curl A from B](images/curlsuccess.png)
 
 ### Failure Scenario (Service A Stopped)
-```
-$ curl "http://127.0.0.1:8081/call-echo?msg=hello"
-{"service_b":"ok","service_a":"unavailable","error":"Connection error: Service A is not available"}
-```
 
-**Service B Logs:**
-```
-2024-01-XX XX:XX:XX service=B endpoint=/call-echo error="Connection error: Service A is not available"
-2024-01-XX XX:XX:XX service=B endpoint=/call-echo status=error status_code=503 latency_ms=12
-```
+Service A terminal stopped (Ctrl+C executed)
+
+![Service A Ended](images/serviceAended.png)
+
+Service B terminal still running
+
+![Service B Running](images/serviceBrunning.png)
+
+Failed curl command execution with the JSON response:
+
+![Failed Curl A from B](images/failedcurl.png)
+
+Service B terminal logs showing the error message: 
+
+![Service B logs](images/terminalBlogs.png)
 
 ## What Makes This Distributed?
 
@@ -131,9 +105,25 @@ This system is distributed because it consists of **two independent processes** 
 
 This is a microservices-style architecture where services are loosely coupled and communicate through well-defined network protocols.
 
+## Lab Goal
+
+Build **two services** that communicate over the network:
+- **Service A** (port 8080): `/health`, `/echo?msg=...`
+- **Service B** (port 8081): `/health`, `/call-echo?msg=...` calls Service A
+
+### Minimum Requirements
+- Two independent processes
+- HTTP (or gRPC if you choose stretch)
+- Basic logging per request (service name, endpoint, status, latency)
+- Timeout handling in Service B
+- Demonstrate independent failure (stop A; B returns 503 and logs error)
+
+### Implementation Track
+This project uses the `python-http/` track (Flask + requests). The `go-http/` track (net/http) is also available in this starter repository.
+
 ## Deliverables
 1. ✅ GitHub repository link
 2. ✅ README updates:
    - ✅ How to run locally
-   - ✅ Success + failure proof (curl output above)
+   - ✅ Success + failure proof (screenshots in images folder)
    - ✅ 1 short paragraph: "What makes this distributed?"
